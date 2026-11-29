@@ -78,12 +78,17 @@ public class Standing extends AppCompatActivity {
     }
 
     private void addStandingRow(int pos, String name, String subtitle, int wins, int points) {
+        String favRider = getSharedPreferences("MotoGP_Prefs", MODE_PRIVATE).getString("fav_rider", "Aucun");
+        boolean isFav = name.equalsIgnoreCase(favRider);
+
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(24, 24, 24, 24);
 
-        if (pos <= 3) {
+        if (isFav) {
+            row.setBackgroundColor(Color.parseColor("#3A1D1D"));
+        } else if (pos <= 3) {
             row.setBackgroundColor(Color.parseColor("#263238"));
         } else {
             row.setBackgroundColor((pos % 2 == 0) ? Color.parseColor("#1A1A1A") : Color.parseColor("#222222"));
@@ -122,8 +127,8 @@ public class Standing extends AppCompatActivity {
         nameCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView tvName = new TextView(this);
-        tvName.setText(name);
-        tvName.setTextColor(Color.WHITE);
+        tvName.setText(isFav ? "★ " + name : name);
+        tvName.setTextColor(isFav ? Color.parseColor("#FFD700") : Color.WHITE);
         tvName.setTextSize(15f);
         tvName.setTypeface(null, Typeface.BOLD);
 

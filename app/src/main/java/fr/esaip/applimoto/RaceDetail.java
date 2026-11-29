@@ -183,30 +183,34 @@ public class RaceDetail extends AppCompatActivity {
 
     // NOUVELLE MÉTHODE : Récupère le classement d'une session spécifique
     private void fetchSessionClassification(String sessionUuid, String sessionName) {
-        tvSessionDetails.setText("Chargement du classement pour " + sessionName + "...");
+        if (sessionUuid == null || sessionUuid.isEmpty() || "null".equals(sessionUuid)) {
+            tvSessionDetails.setText("Classement indisponible pour " + sessionName + ".");
+            return;
+        }
 
-        // CORRECTION ICI : "classification" au singulier (sans le 's' final)
-        String url = "https://api.motogp.pulselive.com/motogp/v1/results/classification?sessionUuid=" + sessionUuid;
+        tvSessionDetails.setText("Chargement de " + sessionName + "...");
 
+        String url = "https://api.motogp.pulselive.com/motogp/v1/results/sessions/" + sessionUuid + "/classification";
         RequestQueue queue = Volley.newRequestQueue(this);
 
         StringRequest request = new StringRequest(Request.Method.GET, url,
                 response -> {
                     try {
-                        String utf8Response = new String(response.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8);
+                        String utf8Response = new String(response.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8).trim();
 
-                        // L'API peut encapsuler le tableau dans un objet ou le donner directement
                         JSONArray classificationArray;
-                        if (utf8Response.trim().startsWith("{")) {
+                        if (utf8Response.startsWith("{")) {
                             JSONObject obj = new JSONObject(utf8Response);
-                            classificationArray = obj.getJSONArray("classification");
+                            classificationArray = obj.optJSONArray("classification");
+                            if (classificationArray == null) {
+                                classificationArray = new JSONArray();
+                            }
                         } else {
-                            classificationArray = new JSONArray(utf8Response.trim());
+                            classificationArray = new JSONArray(utf8Response);
                         }
 
-                        // Vérification si la session est encore vide (ex: Course non démarrée mais créée)
                         if (classificationArray.length() == 0) {
-                            tvSessionDetails.setText("Aucun classement disponible pour " + sessionName + " (Session en attente).");
+                            tvSessionDetails.setText("Aucun classement disponible pour " + sessionName + ".");
                             return;
                         }
 
@@ -219,34 +223,29 @@ public class RaceDetail extends AppCompatActivity {
                             JSONObject rider = item.optJSONObject("rider");
                             String riderName = (rider != null) ? rider.optString("full_name", "Pilote inconnu") : "Pilote";
 
-                            // On cherche le temps, s'il est vide on prend l'écart (gap)
                             String timeString = item.optString("time", "");
-                            if (timeString.isEmpty() || timeString.equals("null")) {
+                            if (timeString.isEmpty() || "null".equals(timeString)) {
                                 timeString = item.optString("gap", "");
                             }
 
                             sb.append(position).append(". ").append(riderName);
                             if (points > 0) sb.append("  [").append(points).append(" pts]");
-
-                            // Affichage du chrono
-                            if (!timeString.isEmpty() && !timeString.equals("null")) {
+                            if (!timeString.isEmpty() && !"null".equals(timeString)) {
                                 sb.append("\n    ⏱ ").append(timeString);
                             }
                             sb.append("\n\n");
                         }
 
                         tvSessionDetails.setText(sb.toString());
-
                     } catch (Exception e) {
-                        tvSessionDetails.setText("Erreur de lecture du classement.\n" + e.getMessage());
+                        tvSessionDetails.setText("Classement indisponible pour " + sessionName + ".");
                     }
                 },
-                error -> {
-                    // Affichage du code HTTP précis pour le débogage (ex: 403, 404)
-                    int statusCode = (error.networkResponse != null) ? error.networkResponse.statusCode : -1;
-                    tvSessionDetails.setText("Impossible de récupérer le classement.\nCode HTTP : " + statusCode);
-                }) {
-            @Override public Map<String, String> getHeaders() { return getApiHeaders(); }
+                error -> tvSessionDetails.setText("Classement indisponible pour " + sessionName + " (non exposé par l'API).")) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getApiHeaders();
+            }
         };
 
         request.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
