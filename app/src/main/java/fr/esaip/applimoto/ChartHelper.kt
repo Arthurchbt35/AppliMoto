@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Modèle simple pour un pilote et ses points course après course
 data class RiderProgression(
     val name: String,
     val color: Color,
@@ -43,7 +42,6 @@ data class RiderProgression(
 
 object ChartHelper {
 
-    // @JvmStatic permet d'appeler cette méthode directement depuis Java
     @JvmStatic
     fun afficherGraphique(composeView: ComposeView, favoriteRider: String) {
         val topRiders = listOf(
@@ -61,14 +59,10 @@ object ChartHelper {
 
 @Composable
 private fun GraphiqueEvolution(riders: List<RiderProgression>, favoriteRider: String) {
-    // Mémorise le pilote sélectionné au clic (null = tous visibles)
     var selectedRider by remember { mutableStateOf<String?>(null) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-
-        // 1. Légende cliquable (affichée en 2 lignes de 2 pilotes)
-        val rows = riders.chunked(2)
-        for (pair in rows) {
+        for (pair in riders.chunked(2)) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -109,7 +103,6 @@ private fun GraphiqueEvolution(riders: List<RiderProgression>, favoriteRider: St
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 2. Zone de dessin des courbes
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -124,9 +117,7 @@ private fun GraphiqueEvolution(riders: List<RiderProgression>, favoriteRider: St
                 val largeur = size.width
                 val hauteur = size.height
 
-                // Lignes horizontales de repère
-                val lignes = listOf(0f, 0.25f, 0.5f, 0.75f, 1f)
-                for (ratio in lignes) {
+                for (ratio in listOf(0f, 0.25f, 0.5f, 0.75f, 1f)) {
                     val y = hauteur * (1f - ratio)
                     drawLine(
                         color = Color(0xFF22252A),
@@ -136,9 +127,8 @@ private fun GraphiqueEvolution(riders: List<RiderProgression>, favoriteRider: St
                     )
                 }
 
-                // Tracé de la courbe de chaque pilote
                 for (rider in riders) {
-                    val isHighlighted = (selectedRider == null || selectedRider == rider.name)
+                    val isHighlighted = selectedRider == null || selectedRider == rider.name
                     val transparence = if (isHighlighted) 1f else 0.2f
                     val epaisseur = if (selectedRider == rider.name) 9f else 5f
 
@@ -152,21 +142,16 @@ private fun GraphiqueEvolution(riders: List<RiderProgression>, favoriteRider: St
                         val position = Offset(x, y)
 
                         pointsPositions.add(position)
-                        if (i == 0) {
-                            chemin.moveTo(position.x, position.y)
-                        } else {
-                            chemin.lineTo(position.x, position.y)
-                        }
+                        if (i == 0) chemin.moveTo(position.x, position.y)
+                        else chemin.lineTo(position.x, position.y)
                     }
 
-                    // Dessine la ligne
                     drawPath(
                         path = chemin,
                         color = rider.color.copy(alpha = transparence),
                         style = Stroke(width = epaisseur, cap = StrokeCap.Round)
                     )
 
-                    // Dessine un rond sur chaque course
                     for (position in pointsPositions) {
                         drawCircle(
                             color = rider.color.copy(alpha = transparence),
@@ -178,7 +163,6 @@ private fun GraphiqueEvolution(riders: List<RiderProgression>, favoriteRider: St
             }
         }
 
-        // 3. Repères en bas du graphique
         Row(
             modifier = Modifier
                 .fillMaxWidth()

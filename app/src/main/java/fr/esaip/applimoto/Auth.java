@@ -1,7 +1,6 @@
 package fr.esaip.applimoto;
 
 import android.content.Intent;
-import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -12,6 +11,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -31,10 +31,8 @@ public class Auth extends AppCompatActivity {
     private EditText etLogin, etMdp;
     private Button btnValider;
 
-    // false = mode Connexion, true = mode Création de compte
     private boolean isRegisterMode = false;
 
-    // Gère le retour de la fenêtre Google
     private final ActivityResultLauncher<Intent> googleLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
@@ -44,14 +42,13 @@ public class Auth extends AppCompatActivity {
                         firebaseAuthWithGoogle(account.getIdToken());
                     }
                 } catch (ApiException e) {
-                    Toast.makeText(this, "Connexion Google annulée ou échouée (code " + e.getStatusCode() + ")", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Connexion Google annulée ou échouée", Toast.LENGTH_SHORT).show();
                 }
             });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         setContentView(R.layout.activity_auth);
 
         mAuth = FirebaseAuth.getInstance();
@@ -67,7 +64,6 @@ public class Auth extends AppCompatActivity {
         etMdp = findViewById(R.id.mdp);
         btnValider = findViewById(R.id.btn_valider);
 
-        // Configuration de Google Sign-In avec l'ID généré par google-services.json
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(getString(R.string.default_web_client_id))
                 .requestEmail()
@@ -75,7 +71,6 @@ public class Auth extends AppCompatActivity {
         googleSignInClient = GoogleSignIn.getClient(this, gso);
     }
 
-    // Bascule entre "Connexion" et "Créer un compte"
     public void clicToggleMode(View v) {
         isRegisterMode = !isRegisterMode;
         if (isRegisterMode) {
@@ -89,7 +84,6 @@ public class Auth extends AppCompatActivity {
         }
     }
 
-    // Connexion ou inscription par Email / Mot de passe
     public void clicValidationButton(View v) {
         String email = etLogin.getText().toString().trim();
         String password = etMdp.getText().toString().trim();
@@ -119,15 +113,11 @@ public class Auth extends AppCompatActivity {
         }
     }
 
-    // Ouvre la fenêtre de choix du compte Google
     public void clicGoogleLogin(View v) {
-        googleSignInClient.signOut().addOnCompleteListener(task -> {
-            Intent signInIntent = googleSignInClient.getSignInIntent();
-            googleLauncher.launch(signInIntent);
-        });
+        googleSignInClient.signOut().addOnCompleteListener(task ->
+                googleLauncher.launch(googleSignInClient.getSignInIntent()));
     }
 
-    // Envoie le jeton Google à Firebase pour finaliser la connexion
     private void firebaseAuthWithGoogle(String idToken) {
         AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
         mAuth.signInWithCredential(credential)
