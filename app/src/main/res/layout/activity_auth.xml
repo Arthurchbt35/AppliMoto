@@ -5,6 +5,8 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#111214"
+    android:fitsSystemWindows="true"
     android:padding="24dp"
     tools:context=".Auth">
 
@@ -12,64 +14,77 @@
         android:id="@+id/tv_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="32dp"
         android:text="Connexion"
+        android:textColor="#FBBF24"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:layout_marginBottom="32dp"
-        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/login"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_chainStyle="packed" />
 
     <EditText
         android:id="@+id/login"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:background="#191B1F"
         android:hint="Email / Login"
         android:inputType="textEmailAddress"
         android:minHeight="48dp"
-        android:layout_marginBottom="16dp"
-        app:layout_constraintTop_toBottomOf="@id/tv_title"
+        android:padding="12dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#71717A"
         app:layout_constraintBottom_toTopOf="@id/mdp"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/tv_title" />
 
     <EditText
         android:id="@+id/mdp"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:background="#191B1F"
         android:hint="Mot de passe"
         android:inputType="textPassword"
         android:minHeight="48dp"
-        android:layout_marginBottom="24dp"
-        app:layout_constraintTop_toBottomOf="@id/login"
+        android:padding="12dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#71717A"
         app:layout_constraintBottom_toTopOf="@id/btn_valider"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/login" />
 
     <Button
         android:id="@+id/btn_valider"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Valider"
-        android:onClick="clicValidationButton"
         android:layout_marginBottom="12dp"
-        app:layout_constraintTop_toBottomOf="@id/mdp"
+        android:backgroundTint="#FBBF24"
+        android:onClick="clicValidationButton"
+        android:text="Valider"
+        android:textColor="#111214"
         app:layout_constraintBottom_toTopOf="@id/btn_quitter"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/mdp" />
 
     <Button
         android:id="@+id/btn_quitter"
+        style="?android:attr/buttonStyleSmall"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Quitter"
+        android:backgroundTint="#22252A"
         android:onClick="clicCloseButton"
-        style="?android:attr/buttonStyleSmall"
-        app:layout_constraintTop_toBottomOf="@id/btn_valider"
+        android:text="Quitter"
+        android:textColor="#A1A1AA"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/btn_valider" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

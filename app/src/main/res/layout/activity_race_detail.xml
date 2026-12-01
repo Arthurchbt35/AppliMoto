@@ -2,79 +2,88 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#111214"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="16dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
         android:text="Fiche de Course"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="12dp" />
+        android:textColor="#FBBF24"
+        android:textSize="23sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tv_race_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
         android:text="Titre de la course"
+        android:textColor="#FFFFFF"
         android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="@color/black"
-        android:layout_marginBottom="4dp" />
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tv_circuit_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="📍 Circuit"
-        android:textSize="16sp"
-        android:layout_marginBottom="4dp" />
+        android:layout_marginBottom="4dp"
+        android:text="Circuit"
+        android:textColor="#E4E4E7"
+        android:textSize="15sp" />
 
     <TextView
         android:id="@+id/tv_race_dates"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="📅 Dates"
-        android:textSize="16sp"
-        android:layout_marginBottom="12dp" />
+        android:layout_marginBottom="12dp"
+        android:text="Dates"
+        android:textColor="#A1A1AA"
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/tv_status"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
         android:text="Chargement des données..."
+        android:textColor="#A1A1AA"
         android:textSize="14sp"
-        android:textStyle="italic"
-        android:layout_marginBottom="12dp" />
+        android:textStyle="italic" />
 
-    <!-- Conteneur pour les boutons des sessions générés dynamiquement -->
     <LinearLayout
         android:id="@+id/container_sessions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="12dp"
+        android:orientation="vertical" />
 
-    <!-- Zone de défilement pour afficher le classement de la session cliquée -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginBottom="12dp"
         android:layout_weight="1"
-        android:layout_marginBottom="12dp">
+        android:background="#191B1F"
+        android:padding="12dp">
 
         <TextView
             android:id="@+id/tv_session_details"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text=""
+            android:textColor="#FFFFFF"
             android:textSize="15sp" />
     </ScrollView>
 
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:backgroundTint="#22252A"
+        android:onClick="clicBack"
         android:text="Retour"
-        android:onClick="clicBack" />
+        android:textColor="#FBBF24" />
 
 </LinearLayout>

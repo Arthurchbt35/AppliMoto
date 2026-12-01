@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#111214"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="16dp">
@@ -12,7 +13,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginBottom="16dp"
         android:text="Face-à-face Pilotes 2026"
-        android:textColor="#E10600"
+        android:textColor="#FBBF24"
         android:textSize="24sp"
         android:textStyle="bold" />
 
@@ -22,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="4dp"
         android:text="Pilote 1"
-        android:textColor="#CCCCCC"
+        android:textColor="#E4E4E7"
         android:textSize="13sp" />
 
     <Spinner
@@ -30,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="12dp"
-        android:background="#263238"
+        android:background="#22252A"
         android:paddingStart="8dp"
         android:paddingEnd="8dp" />
 
@@ -40,7 +41,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="4dp"
         android:text="Pilote 2"
-        android:textColor="#CCCCCC"
+        android:textColor="#E4E4E7"
         android:textSize="13sp" />
 
     <Spinner
@@ -48,7 +49,7 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="14dp"
-        android:background="#263238"
+        android:background="#22252A"
         android:paddingStart="8dp"
         android:paddingEnd="8dp" />
 
@@ -56,16 +57,19 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:backgroundTint="#E10600"
+        android:backgroundTint="#FBBF24"
         android:onClick="clicCompareRiders"
         android:text="Comparer"
-        android:textColor="#FFFFFF" />
+        android:textColor="#111214" />
 
     <!-- Zone de résultat -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_marginBottom="8dp"
+        android:layout_weight="1"
+        android:background="#191B1F"
+        android:padding="12dp">
 
         <LinearLayout
             android:id="@+id/container_compare"
@@ -77,8 +81,9 @@
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:backgroundTint="#22252A"
         android:onClick="clicBack"
-        android:text="Retour" />
+        android:text="Retour"
+        android:textColor="#FBBF24" />
 
 </LinearLayout>

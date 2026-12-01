@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#111214"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="16dp">
@@ -12,6 +13,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginBottom="12dp"
         android:text="Calendrier MotoGP 2026"
+        android:textColor="#FBBF24"
         android:textSize="24sp"
         android:textStyle="bold" />
 
@@ -26,29 +28,38 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
+            android:backgroundTint="#FBBF24"
             android:onClick="clicFilterAll"
-            android:text="Tous" />
+            android:text="Tous"
+            android:textColor="#111214" />
 
         <Button
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
+            android:backgroundTint="#22252A"
             android:onClick="clicFilterFinished"
-            android:text="Terminés" />
+            android:text="Terminés"
+            android:textColor="#FFFFFF" />
 
         <Button
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:backgroundTint="#22252A"
             android:onClick="clicFilterUpcoming"
-            android:text="À venir" />
+            android:text="À venir"
+            android:textColor="#FFFFFF" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_marginBottom="8dp"
+        android:layout_weight="1"
+        android:background="#191B1F"
+        android:padding="8dp">
 
         <LinearLayout
             android:id="@+id/container_list"
@@ -60,8 +71,9 @@
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:backgroundTint="#22252A"
         android:onClick="clicBack"
-        android:text="Retour" />
+        android:text="Retour"
+        android:textColor="#FBBF24" />
 
 </LinearLayout>
