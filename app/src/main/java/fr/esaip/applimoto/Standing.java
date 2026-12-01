@@ -1,5 +1,6 @@
 package fr.esaip.applimoto;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -175,5 +176,9 @@ public class Standing extends AppCompatActivity {
 
     public void clicBack(View v) {
         finish();
+    }
+
+    public void clicEvolution(View v) {
+        startActivity(new Intent(this, Evolution.class));
     }
 }

@@ -7,6 +7,7 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- En-tête du Grand Prix -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -31,17 +32,17 @@
             android:layout_marginBottom="4dp"
             android:text="Titre de la course"
             android:textColor="#FFFFFF"
-            android:textSize="20sp"
+            android:textSize="19sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_circuit_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="2dp"
             android:text="Circuit"
             android:textColor="#E4E4E7"
-            android:textSize="15sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tv_race_dates"
@@ -49,50 +50,58 @@
             android:layout_height="wrap_content"
             android:text="Dates"
             android:textColor="#A1A1AA"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/tv_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Chargement des séances..."
+        android:textColor="#A1A1AA"
+        android:textSize="13sp"
+        android:textStyle="italic" />
+
+    <!-- Barre horizontale pour choisir FP1, PR, Q1, Q2, SPR, RAC -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/container_sessions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <!-- Message d'état de la séance (chargement, erreur ou titre) -->
+    <TextView
+        android:id="@+id/tv_session_details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="Sélectionne une séance ci-dessus"
+        android:textColor="#FBBF24"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <!-- Liste des lignes de classement -->
     <ScrollView
-        android:id="@+id/scroll_race_detail"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginBottom="12dp"
         android:layout_weight="1">
 
         <LinearLayout
+            android:id="@+id/container_results"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tv_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:text="Chargement des données..."
-                android:textColor="#A1A1AA"
-                android:textSize="14sp"
-                android:textStyle="italic" />
-
-            <LinearLayout
-                android:id="@+id/container_sessions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:orientation="vertical" />
-
-            <TextView
-                android:id="@+id/tv_session_details"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="#191B1F"
-                android:padding="14dp"
-                android:text=""
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:visibility="gone" />
-        </LinearLayout>
+            android:orientation="vertical" />
     </ScrollView>
+
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

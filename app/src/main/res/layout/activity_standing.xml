@@ -105,6 +105,15 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
     </ScrollView>
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:backgroundTint="#FBBF24"
+        android:onClick="clicEvolution"
+        android:text="Voir l'évolution des points"
+        android:textColor="#111214"
+        android:textStyle="bold" />
 
     <Button
         android:layout_width="match_parent"

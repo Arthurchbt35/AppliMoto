@@ -56,7 +56,6 @@ public class Auth extends AppCompatActivity {
 
         mAuth = FirebaseAuth.getInstance();
 
-        // Si l'utilisateur est déjà connecté, on va directement à l'accueil
         if (mAuth.getCurrentUser() != null) {
             goToMain();
             return;

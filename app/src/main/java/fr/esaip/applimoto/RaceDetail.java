@@ -2,7 +2,9 @@ package fr.esaip.applimoto;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -21,18 +23,25 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RaceDetail extends AppCompatActivity {
 
     private TextView tvRaceTitle, tvCircuitName, tvRaceDates, tvStatus, tvSessionDetails;
     private LinearLayout containerSessions;
+    private LinearLayout containerResults;
+    private final List<Button> sessionButtons = new ArrayList<>();
+    private String favRider = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_race_detail);
+        containerResults = findViewById(R.id.container_results);
+        favRider = getSharedPreferences("MotoGP_Prefs", MODE_PRIVATE).getString("fav_rider", "");
 
         tvRaceTitle = findViewById(R.id.tv_race_title);
         tvCircuitName = findViewById(R.id.tv_circuit_name);
@@ -167,32 +176,44 @@ public class RaceDetail extends AppCompatActivity {
         Button btn = new Button(this);
         btn.setText(sessionName);
         btn.setAllCaps(false);
-        btn.setTextColor(Color.WHITE);
+        btn.setTextSize(13f);
         btn.setBackgroundColor(Color.parseColor("#22252A"));
-        btn.setTextColor(Color.parseColor("#FBBF24"));
+        btn.setTextColor(Color.WHITE);
+        btn.setPadding(32, 14, 32, 14);
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        params.setMargins(0, 0, 0, 16);
+        params.setMargins(0, 0, 14, 0);
         btn.setLayoutParams(params);
 
-        btn.setOnClickListener(v -> fetchSessionClassification(sessionUuid, sessionName));
+        btn.setOnClickListener(v -> {
+            highlightSelectedButton(btn);
+            fetchSessionClassification(sessionUuid, sessionName);
+        });
+
+        sessionButtons.add(btn);
         containerSessions.addView(btn);
+    }
+
+    private void highlightSelectedButton(Button selectedBtn) {
+        for (Button b : sessionButtons) {
+            if (b == selectedBtn) {
+                b.setBackgroundColor(Color.parseColor("#FBBF24"));
+                b.setTextColor(Color.parseColor("#111214"));
+            } else {
+                b.setBackgroundColor(Color.parseColor("#22252A"));
+                b.setTextColor(Color.WHITE);
+            }
+        }
     }
 
     // NOUVELLE MÉTHODE : Récupère le classement d'une session spécifique
 
 
     private void fetchSessionClassification(String sessionUuid, String sessionName) {
-        tvSessionDetails.setVisibility(View.VISIBLE);
-        tvSessionDetails.setText("Chargement de " + sessionName + "...");
-
-        android.widget.ScrollView scrollView = findViewById(R.id.scroll_race_detail);
-        if (scrollView != null) {
-            scrollView.post(() -> scrollView.smoothScrollTo(0, tvSessionDetails.getTop()));
-        }
+        containerResults.removeAllViews();
 
         if (sessionUuid == null || sessionUuid.isEmpty() || "null".equals(sessionUuid)) {
             tvSessionDetails.setText("Session indisponible pour " + sessionName + ".");
@@ -201,7 +222,6 @@ public class RaceDetail extends AppCompatActivity {
 
         tvSessionDetails.setText("Chargement de " + sessionName + "...");
 
-        // "session" au singulier + "?test=false"
         String url = "https://api.motogp.pulselive.com/motogp/v1/results/session/"
                 + sessionUuid + "/classification?test=false";
 
@@ -223,26 +243,23 @@ public class RaceDetail extends AppCompatActivity {
                             return;
                         }
 
-                        StringBuilder sb = new StringBuilder("🏆 " + sessionName + "\n\n");
+                        tvSessionDetails.setText("Classement : " + sessionName);
+                        containerResults.removeAllViews();
 
                         for (int i = 0; i < classificationArray.length(); i++) {
                             JSONObject item = classificationArray.getJSONObject(i);
 
-                            // 1. Position (ou DNF/NC si le pilote n'a pas fini)
-                            String posText = item.isNull("position")
-                                    ? "-"
-                                    : String.valueOf(item.optInt("position"));
+                            int pos = item.isNull("position") ? -1 : item.optInt("position", -1);
 
-                            // 2. Nom du pilote
                             JSONObject rider = item.optJSONObject("rider");
-                            String riderName = (rider != null)
-                                    ? rider.optString("full_name", "Pilote inconnu")
-                                    : "Pilote";
+                            String riderName = (rider != null) ? rider.optString("full_name", "Pilote") : "Pilote";
 
-                            // 3. Points (uniquement pour Sprint et Course)
+                            JSONObject team = item.optJSONObject("team");
+                            String teamName = (team != null) ? team.optString("name", "") : "";
+
                             int points = item.optInt("points", 0);
 
-                            // 4. Chrono : "time" en course, sinon "best_lap.time" en FP / Qualifs
+                            // Chrono : "time" en course, sinon "best_lap.time" en essais / qualifs
                             String chrono = item.optString("time", "");
                             if (chrono.isEmpty() || "null".equals(chrono)) {
                                 JSONObject bestLap = item.optJSONObject("best_lap");
@@ -251,29 +268,15 @@ public class RaceDetail extends AppCompatActivity {
                                 }
                             }
 
-                            // 5. Écart avec le 1er ("gap.first")
+                            // Écart avec le premier
                             String gapFirst = "";
                             JSONObject gapObj = item.optJSONObject("gap");
                             if (gapObj != null) {
                                 gapFirst = gapObj.optString("first", "");
                             }
 
-                            // 6. Construction de la ligne
-                            sb.append(posText).append(". ").append(riderName);
-                            if (points > 0) {
-                                sb.append("  [").append(points).append(" pts]");
-                            }
-
-                            if (!chrono.isEmpty() && !"null".equals(chrono)) {
-                                sb.append("\n    ⏱ ").append(chrono);
-                            }
-                            if (!gapFirst.isEmpty() && !"null".equals(gapFirst) && !"0.000".equals(gapFirst)) {
-                                sb.append("  (+").append(gapFirst).append("s)");
-                            }
-                            sb.append("\n\n");
+                            addResultRow(pos, riderName, teamName, chrono, gapFirst, points);
                         }
-
-                        tvSessionDetails.setText(sb.toString());
 
                     } catch (Exception e) {
                         tvSessionDetails.setText("Erreur de lecture : " + e.getMessage());
@@ -291,6 +294,102 @@ public class RaceDetail extends AppCompatActivity {
 
         request.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
         queue.add(request);
+    }
+
+    private void addResultRow(int pos, String riderName, String teamName, String chrono, String gapFirst, int points) {
+        boolean isFav = !favRider.isEmpty() && !"Aucun".equals(favRider)
+                && riderName.equalsIgnoreCase(favRider);
+
+        // Carte principale de la ligne
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundColor(isFav ? Color.parseColor("#2A2416") : Color.parseColor("#191B1F"));
+        row.setPadding(24, 22, 24, 22);
+
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        rowParams.setMargins(0, 0, 0, 10);
+        row.setLayoutParams(rowParams);
+
+        // 1. Colonne gauche : Position (Or / Argent / Bronze pour le podium)
+        TextView tvPos = new TextView(this);
+        tvPos.setLayoutParams(new LinearLayout.LayoutParams(90, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvPos.setText(pos > 0 ? String.valueOf(pos) : "NC");
+        tvPos.setTextSize(17f);
+        tvPos.setTypeface(null, Typeface.BOLD);
+        if (pos == 1) {
+            tvPos.setTextColor(Color.parseColor("#FBBF24")); // Or
+        } else if (pos == 2) {
+            tvPos.setTextColor(Color.parseColor("#E4E4E7")); // Argent
+        } else if (pos == 3) {
+            tvPos.setTextColor(Color.parseColor("#D97706")); // Bronze
+        } else {
+            tvPos.setTextColor(Color.parseColor("#A1A1AA"));
+        }
+
+        // 2. Colonne centrale : Nom du pilote + Écurie en dessous
+        LinearLayout centerCol = new LinearLayout(this);
+        centerCol.setOrientation(LinearLayout.VERTICAL);
+        centerCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView tvRider = new TextView(this);
+        tvRider.setText(isFav ? "★ " + riderName : riderName);
+        tvRider.setTextSize(15f);
+        tvRider.setTypeface(null, Typeface.BOLD);
+        tvRider.setTextColor(isFav ? Color.parseColor("#FBBF24") : Color.WHITE);
+        centerCol.addView(tvRider);
+
+        if (!teamName.isEmpty() && !"null".equals(teamName)) {
+            TextView tvTeam = new TextView(this);
+            tvTeam.setText(teamName);
+            tvTeam.setTextSize(12f);
+            tvTeam.setTextColor(Color.parseColor("#A1A1AA"));
+            centerCol.addView(tvTeam);
+        }
+
+        // 3. Colonne droite : Chrono + Écart (et points si course/sprint)
+        LinearLayout rightCol = new LinearLayout(this);
+        rightCol.setOrientation(LinearLayout.VERTICAL);
+        rightCol.setGravity(Gravity.END);
+
+        TextView tvMainStat = new TextView(this);
+        tvMainStat.setTextSize(13f);
+        tvMainStat.setTypeface(null, Typeface.BOLD);
+        if (!chrono.isEmpty() && !"null".equals(chrono)) {
+            tvMainStat.setText(chrono);
+            tvMainStat.setTextColor(Color.WHITE);
+        } else {
+            tvMainStat.setText("-");
+            tvMainStat.setTextColor(Color.parseColor("#A1A1AA"));
+        }
+        rightCol.addView(tvMainStat);
+
+        // Sous-ligne droite : points + écart
+        StringBuilder subInfo = new StringBuilder();
+        if (!gapFirst.isEmpty() && !"null".equals(gapFirst) && !"0.000".equals(gapFirst)) {
+            subInfo.append("+").append(gapFirst).append("s");
+        }
+        if (points > 0) {
+            if (subInfo.length() > 0) subInfo.append(" • ");
+            subInfo.append("+").append(points).append(" pts");
+        }
+
+        if (subInfo.length() > 0) {
+            TextView tvSubStat = new TextView(this);
+            tvSubStat.setText(subInfo.toString());
+            tvSubStat.setTextSize(11f);
+            tvSubStat.setTextColor(points > 0 ? Color.parseColor("#FBBF24") : Color.parseColor("#A1A1AA"));
+            rightCol.addView(tvSubStat);
+        }
+
+        row.addView(tvPos);
+        row.addView(centerCol);
+        row.addView(rightCol);
+
+        containerResults.addView(row);
     }
     private Map<String, String> getApiHeaders() {
         Map<String, String> headers = new HashMap<>();
