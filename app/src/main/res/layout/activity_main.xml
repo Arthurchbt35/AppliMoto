@@ -5,65 +5,97 @@
     android:layout_height="match_parent"
     android:background="#111214"
     android:fitsSystemWindows="true"
-    android:gravity="center"
     android:orientation="vertical"
     android:padding="24dp">
 
-    <TextView
-        android:id="@+id/tv_welcome"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/btn_profile_icon"
-        android:layout_width="46dp"
-        android:layout_height="46dp"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/bg_circle_profile"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:onClick="clicProfile"
-        android:text="👤"
-        android:textColor="#FBBF24"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-
-    <ImageView
-        android:id="@+id/imageView2"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="28dp"
-        app:srcCompat="@drawable/logo" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
+        <TextView
+            android:id="@+id/tv_welcome"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Salut Pilote"
+            android:textColor="#E4E4E7"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_profile_icon"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_circle_profile"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:onClick="clicProfile"
+            android:text="👤"
+            android:textColor="#FBBF24"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Zone centrale : Logo MotoGP bien visible -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/imageView2"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/logo"
+            app:tint="#926E10" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:letterSpacing="0.2"
+            android:text="SAISON 2026"
+            android:textColor="#FBBF24"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Bloc boutons en bas -->
     <Button
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="54dp"
         android:layout_marginBottom="12dp"
         android:backgroundTint="#FBBF24"
         android:onClick="clicCalendar"
         android:text="Calendrier"
-        android:textColor="#111214" />
+        android:textColor="#111214"
+        android:textStyle="bold" />
 
     <Button
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="54dp"
         android:layout_marginBottom="12dp"
-        android:backgroundTint="#22252A"
+        android:backgroundTint="#191B1F"
         android:onClick="clicStandings"
         android:text="Classements"
-        android:textColor="#FFFFFF" />
+        android:textColor="#FFFFFF"
+        android:textStyle="bold" />
 
     <Button
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="54dp"
+        android:layout_marginBottom="8dp"
         android:backgroundTint="#22252A"
         android:onClick="clicCompare"
         android:text="Stats &amp; Face-à-face"
-        android:textColor="#FBBF24" />
+        android:textColor="#FBBF24"
+        android:textStyle="bold" />
 
 </LinearLayout>

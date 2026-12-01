@@ -168,7 +168,8 @@ public class RaceDetail extends AppCompatActivity {
         btn.setText(sessionName);
         btn.setAllCaps(false);
         btn.setTextColor(Color.WHITE);
-        btn.setBackgroundColor(Color.parseColor("#D32F2F")); // Rouge MotoGP
+        btn.setBackgroundColor(Color.parseColor("#22252A"));
+        btn.setTextColor(Color.parseColor("#FBBF24"));
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -182,66 +183,106 @@ public class RaceDetail extends AppCompatActivity {
     }
 
     // NOUVELLE MÉTHODE : Récupère le classement d'une session spécifique
+
+
     private void fetchSessionClassification(String sessionUuid, String sessionName) {
+        tvSessionDetails.setVisibility(View.VISIBLE);
+        tvSessionDetails.setText("Chargement de " + sessionName + "...");
+
+        android.widget.ScrollView scrollView = findViewById(R.id.scroll_race_detail);
+        if (scrollView != null) {
+            scrollView.post(() -> scrollView.smoothScrollTo(0, tvSessionDetails.getTop()));
+        }
+
         if (sessionUuid == null || sessionUuid.isEmpty() || "null".equals(sessionUuid)) {
-            tvSessionDetails.setText("Classement indisponible pour " + sessionName + ".");
+            tvSessionDetails.setText("Session indisponible pour " + sessionName + ".");
             return;
         }
 
         tvSessionDetails.setText("Chargement de " + sessionName + "...");
 
-        String url = "https://api.motogp.pulselive.com/motogp/v1/results/sessions/" + sessionUuid + "/classification";
+        // "session" au singulier + "?test=false"
+        String url = "https://api.motogp.pulselive.com/motogp/v1/results/session/"
+                + sessionUuid + "/classification?test=false";
+
         RequestQueue queue = Volley.newRequestQueue(this);
 
         StringRequest request = new StringRequest(Request.Method.GET, url,
                 response -> {
                     try {
-                        String utf8Response = new String(response.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8).trim();
+                        String utf8Response = new String(
+                                response.getBytes(StandardCharsets.ISO_8859_1),
+                                StandardCharsets.UTF_8
+                        ).trim();
 
-                        JSONArray classificationArray;
-                        if (utf8Response.startsWith("{")) {
-                            JSONObject obj = new JSONObject(utf8Response);
-                            classificationArray = obj.optJSONArray("classification");
-                            if (classificationArray == null) {
-                                classificationArray = new JSONArray();
-                            }
-                        } else {
-                            classificationArray = new JSONArray(utf8Response);
-                        }
+                        JSONObject root = new JSONObject(utf8Response);
+                        JSONArray classificationArray = root.optJSONArray("classification");
 
-                        if (classificationArray.length() == 0) {
+                        if (classificationArray == null || classificationArray.length() == 0) {
                             tvSessionDetails.setText("Aucun classement disponible pour " + sessionName + ".");
                             return;
                         }
 
-                        StringBuilder sb = new StringBuilder("🏆 Classement - " + sessionName + "\n\n");
+                        StringBuilder sb = new StringBuilder("🏆 " + sessionName + "\n\n");
+
                         for (int i = 0; i < classificationArray.length(); i++) {
                             JSONObject item = classificationArray.getJSONObject(i);
-                            int position = item.optInt("position", i + 1);
+
+                            // 1. Position (ou DNF/NC si le pilote n'a pas fini)
+                            String posText = item.isNull("position")
+                                    ? "-"
+                                    : String.valueOf(item.optInt("position"));
+
+                            // 2. Nom du pilote
+                            JSONObject rider = item.optJSONObject("rider");
+                            String riderName = (rider != null)
+                                    ? rider.optString("full_name", "Pilote inconnu")
+                                    : "Pilote";
+
+                            // 3. Points (uniquement pour Sprint et Course)
                             int points = item.optInt("points", 0);
 
-                            JSONObject rider = item.optJSONObject("rider");
-                            String riderName = (rider != null) ? rider.optString("full_name", "Pilote inconnu") : "Pilote";
-
-                            String timeString = item.optString("time", "");
-                            if (timeString.isEmpty() || "null".equals(timeString)) {
-                                timeString = item.optString("gap", "");
+                            // 4. Chrono : "time" en course, sinon "best_lap.time" en FP / Qualifs
+                            String chrono = item.optString("time", "");
+                            if (chrono.isEmpty() || "null".equals(chrono)) {
+                                JSONObject bestLap = item.optJSONObject("best_lap");
+                                if (bestLap != null) {
+                                    chrono = bestLap.optString("time", "");
+                                }
                             }
 
-                            sb.append(position).append(". ").append(riderName);
-                            if (points > 0) sb.append("  [").append(points).append(" pts]");
-                            if (!timeString.isEmpty() && !"null".equals(timeString)) {
-                                sb.append("\n    ⏱ ").append(timeString);
+                            // 5. Écart avec le 1er ("gap.first")
+                            String gapFirst = "";
+                            JSONObject gapObj = item.optJSONObject("gap");
+                            if (gapObj != null) {
+                                gapFirst = gapObj.optString("first", "");
+                            }
+
+                            // 6. Construction de la ligne
+                            sb.append(posText).append(". ").append(riderName);
+                            if (points > 0) {
+                                sb.append("  [").append(points).append(" pts]");
+                            }
+
+                            if (!chrono.isEmpty() && !"null".equals(chrono)) {
+                                sb.append("\n    ⏱ ").append(chrono);
+                            }
+                            if (!gapFirst.isEmpty() && !"null".equals(gapFirst) && !"0.000".equals(gapFirst)) {
+                                sb.append("  (+").append(gapFirst).append("s)");
                             }
                             sb.append("\n\n");
                         }
 
                         tvSessionDetails.setText(sb.toString());
+
                     } catch (Exception e) {
-                        tvSessionDetails.setText("Classement indisponible pour " + sessionName + ".");
+                        tvSessionDetails.setText("Erreur de lecture : " + e.getMessage());
                     }
                 },
-                error -> tvSessionDetails.setText("Classement indisponible pour " + sessionName + " (non exposé par l'API).")) {
+                error -> {
+                    int code = (error.networkResponse != null) ? error.networkResponse.statusCode : -1;
+                    tvSessionDetails.setText("Impossible de charger " + sessionName + " (HTTP " + code + ")");
+                }) {
             @Override
             public Map<String, String> getHeaders() {
                 return getApiHeaders();

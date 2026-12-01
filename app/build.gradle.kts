@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.google.firebase.auth)
     implementation(libs.material)
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.android.volley:volley:1.2.1")
     testImplementation(libs.junit)
