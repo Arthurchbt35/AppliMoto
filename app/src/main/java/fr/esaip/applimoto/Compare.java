@@ -21,11 +21,9 @@ import java.util.Map;
 
 public class Compare extends AppCompatActivity {
 
-    private static class RiderStats {
-        final String team;
-        final int points;
-        final int wins;
-        final int podiums;
+    class RiderStats {
+        String team;
+        int points, wins, podiums;
 
         RiderStats(String team, int points, int wins, int podiums) {
             this.team = team;
@@ -37,8 +35,8 @@ public class Compare extends AppCompatActivity {
 
     private Spinner spinnerRider1, spinnerRider2;
     private LinearLayout containerCompare;
-    private final Map<String, RiderStats> ridersData = new HashMap<>();
-    private final List<String> riderNames = new ArrayList<>();
+    private Map<String, RiderStats> ridersData = new HashMap<>();
+    private List<String> riderNames = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,25 +47,24 @@ public class Compare extends AppCompatActivity {
         spinnerRider2 = findViewById(R.id.spinner_rider_2);
         containerCompare = findViewById(R.id.container_compare);
 
-        loadRidersData();
+        initPilotes();
         setupSpinner(spinnerRider1);
         setupSpinner(spinnerRider2);
 
-        // Pré-sélectionne le pilote favori du profil si disponible
         String favRider = getSharedPreferences("MotoGP_Prefs", MODE_PRIVATE).getString("fav_rider", "");
         int favIndex = riderNames.indexOf(favRider);
-        if (favIndex >= 0) {
+        if (favIndex != -1) {
             spinnerRider1.setSelection(favIndex);
-            spinnerRider2.setSelection(favIndex == 1 ? 2 : 1);
-        } else if (riderNames.size() > 2) {
+            spinnerRider2.setSelection(favIndex == 0 ? 1 : 0);
+        } else {
             spinnerRider1.setSelection(0);
             spinnerRider2.setSelection(1);
         }
 
-        renderComparison();
+        afficherComparaison();
     }
 
-    private void loadRidersData() {
+    private void initPilotes() {
         addRider("Marc Márquez", "Ducati Lenovo Team", 431, 7, 8);
         addRider("Jorge Martín", "Aprilia Racing", 371, 1, 9);
         addRider("Marco Bezzecchi", "Aprilia Racing", 357, 6, 12);
@@ -109,16 +106,15 @@ public class Compare extends AppCompatActivity {
     }
 
     public void clicCompareRiders(View v) {
-        renderComparison();
+        afficherComparaison();
     }
 
-    private void renderComparison() {
+    private void afficherComparaison() {
         containerCompare.removeAllViews();
 
-        String name1 = (String) spinnerRider1.getSelectedItem();
-        String name2 = (String) spinnerRider2.getSelectedItem();
+        String name1 = spinnerRider1.getSelectedItem().toString();
+        String name2 = spinnerRider2.getSelectedItem().toString();
 
-        if (name1 == null || name2 == null) return;
         if (name1.equals(name2)) {
             Toast.makeText(this, "Choisis deux pilotes différents", Toast.LENGTH_SHORT).show();
             return;
@@ -126,9 +122,8 @@ public class Compare extends AppCompatActivity {
 
         RiderStats s1 = ridersData.get(name1);
         RiderStats s2 = ridersData.get(name2);
-        if (s1 == null || s2 == null) return;
 
-        addStatRow("ÉCURIE", s1.team, s2.team, -1, -1);
+        addStatRow("ÉCURIE", s1.team, s2.team, 0, 0);
         addStatRow("POINTS", String.valueOf(s1.points), String.valueOf(s2.points), s1.points, s2.points);
         addStatRow("VICTOIRES", String.valueOf(s1.wins), String.valueOf(s2.wins), s1.wins, s2.wins);
         addStatRow("PODIUMS", String.valueOf(s1.podiums), String.valueOf(s2.podiums), s1.podiums, s2.podiums);

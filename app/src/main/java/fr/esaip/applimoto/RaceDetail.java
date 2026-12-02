@@ -29,12 +29,12 @@ import java.util.Map;
 
 public class RaceDetail extends AppCompatActivity {
 
-    private static final String MOTOGP_CATEGORY_UUID = "e8c110ad-64aa-4e8e-8a86-f2f152f6a942";
+    private static final String MOTOGP_UUID = "e8c110ad-64aa-4e8e-8a86-f2f152f6a942";
 
     private TextView tvRaceTitle, tvCircuitName, tvRaceDates, tvStatus, tvSessionDetails;
     private LinearLayout containerSessions, containerResults;
     private RequestQueue requestQueue;
-    private final List<Button> sessionButtons = new ArrayList<>();
+    private List<Button> sessionButtons = new ArrayList<>();
     private String favRider = "";
 
     @Override
@@ -54,39 +54,33 @@ public class RaceDetail extends AppCompatActivity {
         containerResults = findViewById(R.id.container_results);
 
         Intent intent = getIntent();
-        if (intent != null) {
-            String title = intent.getStringExtra("RACE_TITLE");
-            String circuit = intent.getStringExtra("CIRCUIT_NAME");
-            String dates = intent.getStringExtra("RACE_DATES");
-            String eventId = intent.getStringExtra("EVENT_ID");
-            boolean isFinished = intent.getBooleanExtra("IS_FINISHED", false);
+        tvRaceTitle.setText(intent.getStringExtra("RACE_TITLE"));
+        tvCircuitName.setText(intent.getStringExtra("CIRCUIT_NAME"));
+        tvRaceDates.setText(intent.getStringExtra("RACE_DATES"));
 
-            if (title != null) tvRaceTitle.setText(title);
-            if (circuit != null) tvCircuitName.setText(circuit);
-            if (dates != null) tvRaceDates.setText(dates);
+        String eventId = intent.getStringExtra("EVENT_ID");
+        boolean isFinished = intent.getBooleanExtra("IS_FINISHED", false);
 
-            if (isFinished) {
-                tvStatus.setText("Grand Prix terminé");
-                if (isValid(eventId)) fetchSessionsResults(eventId);
-            } else {
-                tvStatus.setText("Week-end à venir");
-                tvSessionDetails.setText("");
-            }
+        if (isFinished) {
+            tvStatus.setText("Grand Prix terminé");
+            if (eventId != null) getSaison(eventId);
+        } else {
+            tvStatus.setText("Week-end à venir");
+            tvSessionDetails.setText("");
         }
     }
 
-    private void fetchSessionsResults(String broadcastEventId) {
-        String urlSeasons = "https://api.motogp.pulselive.com/motogp/v1/results/seasons";
+    private void getSaison(String broadcastEventId) {
+        String url = "https://api.motogp.pulselive.com/motogp/v1/results/seasons";
 
-        StringRequest requestSeasons = new StringRequest(Request.Method.GET, urlSeasons,
+        StringRequest request = new StringRequest(Request.Method.GET, url,
                 response -> {
                     try {
                         JSONArray seasons = new JSONArray(response.trim());
                         for (int i = 0; i < seasons.length(); i++) {
                             JSONObject s = seasons.getJSONObject(i);
                             if (s.optInt("year") == 2026) {
-                                String seasonUuid = s.optString("id");
-                                if (isValid(seasonUuid)) fetchResultsEventId(seasonUuid, broadcastEventId);
+                                getEventId(s.optString("id"), broadcastEventId);
                                 break;
                             }
                         }
@@ -95,24 +89,26 @@ public class RaceDetail extends AppCompatActivity {
                     }
                 },
                 error -> tvStatus.setText("Échec API (Saisons)")) {
-            @Override public Map<String, String> getHeaders() { return getApiHeaders(); }
+            @Override
+            public Map<String, String> getHeaders() {
+                return getApiHeaders();
+            }
         };
-        requestSeasons.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
-        requestQueue.add(requestSeasons);
+        request.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
+        requestQueue.add(request);
     }
 
-    private void fetchResultsEventId(String seasonUuid, String broadcastEventId) {
-        String urlEvents = "https://api.motogp.pulselive.com/motogp/v1/results/events?seasonUuid=" + seasonUuid;
+    private void getEventId(String seasonUuid, String broadcastEventId) {
+        String url = "https://api.motogp.pulselive.com/motogp/v1/results/events?seasonUuid=" + seasonUuid;
 
-        StringRequest requestEvents = new StringRequest(Request.Method.GET, urlEvents,
+        StringRequest request = new StringRequest(Request.Method.GET, url,
                 response -> {
                     try {
                         JSONArray events = new JSONArray(decodeUtf8(response));
                         for (int i = 0; i < events.length(); i++) {
                             JSONObject ev = events.getJSONObject(i);
                             if (broadcastEventId.equals(ev.optString("toad_api_uuid"))) {
-                                String resultsEventUuid = ev.optString("id");
-                                if (isValid(resultsEventUuid)) fetchFinalSessions(resultsEventUuid);
+                                getSessions(ev.optString("id"));
                                 break;
                             }
                         }
@@ -121,17 +117,20 @@ public class RaceDetail extends AppCompatActivity {
                     }
                 },
                 error -> tvStatus.setText("Échec API (Events)")) {
-            @Override public Map<String, String> getHeaders() { return getApiHeaders(); }
+            @Override
+            public Map<String, String> getHeaders() {
+                return getApiHeaders();
+            }
         };
-        requestEvents.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
-        requestQueue.add(requestEvents);
+        request.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
+        requestQueue.add(request);
     }
 
-    private void fetchFinalSessions(String resultsEventUuid) {
-        String urlSessions = "https://api.motogp.pulselive.com/motogp/v1/results/sessions?eventUuid="
-                + resultsEventUuid + "&categoryUuid=" + MOTOGP_CATEGORY_UUID;
+    private void getSessions(String resultsEventUuid) {
+        String url = "https://api.motogp.pulselive.com/motogp/v1/results/sessions?eventUuid="
+                + resultsEventUuid + "&categoryUuid=" + MOTOGP_UUID;
 
-        StringRequest requestSessions = new StringRequest(Request.Method.GET, urlSessions,
+        StringRequest request = new StringRequest(Request.Method.GET, url,
                 response -> {
                     try {
                         JSONArray sessions = new JSONArray(decodeUtf8(response));
@@ -153,10 +152,13 @@ public class RaceDetail extends AppCompatActivity {
                     }
                 },
                 error -> tvStatus.setText("Échec API (Sessions)")) {
-            @Override public Map<String, String> getHeaders() { return getApiHeaders(); }
+            @Override
+            public Map<String, String> getHeaders() {
+                return getApiHeaders();
+            }
         };
-        requestSessions.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
-        requestQueue.add(requestSessions);
+        request.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
+        requestQueue.add(request);
     }
 
     private String formatSessionName(String type) {
@@ -192,7 +194,7 @@ public class RaceDetail extends AppCompatActivity {
 
         btn.setOnClickListener(v -> {
             highlightSelectedButton(btn);
-            fetchSessionClassification(sessionUuid, sessionName);
+            getClassement(sessionUuid, sessionName);
         });
 
         sessionButtons.add(btn);
@@ -207,14 +209,8 @@ public class RaceDetail extends AppCompatActivity {
         }
     }
 
-    private void fetchSessionClassification(String sessionUuid, String sessionName) {
+    private void getClassement(String sessionUuid, String sessionName) {
         containerResults.removeAllViews();
-
-        if (!isValid(sessionUuid)) {
-            tvSessionDetails.setText("Session indisponible pour " + sessionName + ".");
-            return;
-        }
-
         tvSessionDetails.setText("Chargement de " + sessionName + "...");
 
         String url = "https://api.motogp.pulselive.com/motogp/v1/results/session/"
@@ -224,36 +220,37 @@ public class RaceDetail extends AppCompatActivity {
                 response -> {
                     try {
                         JSONObject root = new JSONObject(decodeUtf8(response));
-                        JSONArray classificationArray = root.optJSONArray("classification");
+                        JSONArray classification = root.optJSONArray("classification");
 
-                        if (classificationArray == null || classificationArray.length() == 0) {
+                        if (classification == null || classification.length() == 0) {
                             tvSessionDetails.setText("Aucun classement disponible pour " + sessionName + ".");
                             return;
                         }
 
                         tvSessionDetails.setText("Classement : " + sessionName);
-                        containerResults.removeAllViews();
 
-                        for (int i = 0; i < classificationArray.length(); i++) {
-                            JSONObject item = classificationArray.getJSONObject(i);
+                        for (int i = 0; i < classification.length(); i++) {
+                            JSONObject item = classification.getJSONObject(i);
 
                             int pos = item.isNull("position") ? -1 : item.optInt("position", -1);
                             JSONObject rider = item.optJSONObject("rider");
                             String riderName = (rider != null) ? rider.optString("full_name", "Pilote") : "Pilote";
 
                             JSONObject team = item.optJSONObject("team");
-                            String teamName = (team != null) ? team.optString("name", "") : "";
+                            String teamName = (team != null && !team.isNull("name")) ? team.optString("name", "") : "";
 
                             int points = item.optInt("points", 0);
 
-                            String chrono = item.optString("time", "");
-                            if (!isValid(chrono)) {
+                            String chrono = item.isNull("time") ? "" : item.optString("time", "");
+                            if (chrono.isEmpty()) {
                                 JSONObject bestLap = item.optJSONObject("best_lap");
-                                if (bestLap != null) chrono = bestLap.optString("time", "");
+                                if (bestLap != null && !bestLap.isNull("time")) {
+                                    chrono = bestLap.optString("time", "");
+                                }
                             }
 
                             JSONObject gapObj = item.optJSONObject("gap");
-                            String gapFirst = (gapObj != null) ? gapObj.optString("first", "") : "";
+                            String gapFirst = (gapObj != null && !gapObj.isNull("first")) ? gapObj.optString("first", "") : "";
 
                             addResultRow(pos, riderName, teamName, chrono, gapFirst, points);
                         }
@@ -261,19 +258,18 @@ public class RaceDetail extends AppCompatActivity {
                         tvSessionDetails.setText("Erreur de lecture : " + e.getMessage());
                     }
                 },
-                error -> {
-                    int code = (error.networkResponse != null) ? error.networkResponse.statusCode : -1;
-                    tvSessionDetails.setText("Impossible de charger " + sessionName + " (HTTP " + code + ")");
-                }) {
-            @Override public Map<String, String> getHeaders() { return getApiHeaders(); }
+                error -> tvSessionDetails.setText("Impossible de charger " + sessionName)) {
+            @Override
+            public Map<String, String> getHeaders() {
+                return getApiHeaders();
+            }
         };
         request.setRetryPolicy(new DefaultRetryPolicy(10000, 0, 1f));
         requestQueue.add(request);
     }
 
     private void addResultRow(int pos, String riderName, String teamName, String chrono, String gapFirst, int points) {
-        boolean isFav = isValid(favRider) && !"Aucun".equals(favRider)
-                && riderName.equalsIgnoreCase(favRider);
+        boolean isFav = !favRider.isEmpty() && riderName.equalsIgnoreCase(favRider);
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -309,7 +305,7 @@ public class RaceDetail extends AppCompatActivity {
         tvRider.setTextColor(isFav ? Color.parseColor("#FBBF24") : Color.WHITE);
         centerCol.addView(tvRider);
 
-        if (isValid(teamName)) {
+        if (!teamName.isEmpty()) {
             TextView tvTeam = new TextView(this);
             tvTeam.setText(teamName);
             tvTeam.setTextSize(12f);
@@ -324,20 +320,20 @@ public class RaceDetail extends AppCompatActivity {
         TextView tvMainStat = new TextView(this);
         tvMainStat.setTextSize(13f);
         tvMainStat.setTypeface(null, Typeface.BOLD);
-        tvMainStat.setText(isValid(chrono) ? chrono : "-");
-        tvMainStat.setTextColor(isValid(chrono) ? Color.WHITE : Color.parseColor("#A1A1AA"));
+        tvMainStat.setText(chrono.isEmpty() ? "-" : chrono);
+        tvMainStat.setTextColor(chrono.isEmpty() ? Color.parseColor("#A1A1AA") : Color.WHITE);
         rightCol.addView(tvMainStat);
 
-        StringBuilder subInfo = new StringBuilder();
-        if (isValid(gapFirst) && !"0.000".equals(gapFirst)) subInfo.append("+").append(gapFirst).append("s");
+        String subInfo = "";
+        if (!gapFirst.isEmpty() && !gapFirst.equals("0.000")) subInfo += "+" + gapFirst + "s";
         if (points > 0) {
-            if (subInfo.length() > 0) subInfo.append(" • ");
-            subInfo.append("+").append(points).append(" pts");
+            if (!subInfo.isEmpty()) subInfo += " • ";
+            subInfo += "+" + points + " pts";
         }
 
-        if (subInfo.length() > 0) {
+        if (!subInfo.isEmpty()) {
             TextView tvSubStat = new TextView(this);
-            tvSubStat.setText(subInfo.toString());
+            tvSubStat.setText(subInfo);
             tvSubStat.setTextSize(11f);
             tvSubStat.setTextColor(Color.parseColor(points > 0 ? "#FBBF24" : "#A1A1AA"));
             rightCol.addView(tvSubStat);
@@ -351,10 +347,6 @@ public class RaceDetail extends AppCompatActivity {
 
     private String decodeUtf8(String raw) {
         return new String(raw.getBytes(StandardCharsets.ISO_8859_1), StandardCharsets.UTF_8).trim();
-    }
-
-    private boolean isValid(String value) {
-        return value != null && !value.isEmpty() && !"null".equals(value);
     }
 
     private Map<String, String> getApiHeaders() {

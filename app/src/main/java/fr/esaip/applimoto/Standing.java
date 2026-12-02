@@ -17,11 +17,14 @@ public class Standing extends AppCompatActivity {
     private LinearLayout containerStanding;
     private TextView tvHeaderName;
     private Button btnPilotes, btnEquipes;
+    private String favRider = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_standing);
+
+        favRider = getSharedPreferences("MotoGP_Prefs", MODE_PRIVATE).getString("fav_rider", "Aucun");
 
         containerStanding = findViewById(R.id.container_standing);
         tvHeaderName = findViewById(R.id.tv_header_name);
@@ -77,7 +80,6 @@ public class Standing extends AppCompatActivity {
     }
 
     private void addStandingRow(int pos, String name, String subtitle, int wins, int points) {
-        String favRider = getSharedPreferences("MotoGP_Prefs", MODE_PRIVATE).getString("fav_rider", "Aucun");
         boolean isFav = name.equalsIgnoreCase(favRider);
 
         LinearLayout row = new LinearLayout(this);
@@ -89,8 +91,10 @@ public class Standing extends AppCompatActivity {
             row.setBackgroundColor(Color.parseColor("#3A1D1D"));
         } else if (pos <= 3) {
             row.setBackgroundColor(Color.parseColor("#263238"));
+        } else if (pos % 2 == 0) {
+            row.setBackgroundColor(Color.parseColor("#1A1A1A"));
         } else {
-            row.setBackgroundColor((pos % 2 == 0) ? Color.parseColor("#1A1A1A") : Color.parseColor("#222222"));
+            row.setBackgroundColor(Color.parseColor("#222222"));
         }
 
         LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
@@ -138,7 +142,7 @@ public class Standing extends AppCompatActivity {
         nameCol.addView(tvSub);
 
         TextView tvWins = new TextView(this);
-        tvWins.setLayoutParams(new LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT));
+        tvWins.setLayoutParams(new LinearLayout.LayoutParams(150, LinearLayout.LayoutParams.WRAP_CONTENT));
         tvWins.setGravity(Gravity.CENTER);
         tvWins.setText(wins > 0 ? wins + " 🏆" : "Aucun");
         tvWins.setTextColor(Color.parseColor("#DDDDDD"));
@@ -161,13 +165,18 @@ public class Standing extends AppCompatActivity {
     }
 
     private void highlightSelectedButton(Button selectedBtn) {
-        for (Button b : new Button[]{btnPilotes, btnEquipes}) {
-            boolean isSelected = (b == selectedBtn);
+        Button[] buttons = {btnPilotes, btnEquipes};
+        for (Button b : buttons) {
             b.setAllCaps(false);
             b.setTextSize(13f);
             b.setPadding(32, 14, 32, 14);
-            b.setBackgroundColor(Color.parseColor(isSelected ? "#FBBF24" : "#22252A"));
-            b.setTextColor(isSelected ? Color.parseColor("#111214") : Color.WHITE);
+            if (b == selectedBtn) {
+                b.setBackgroundColor(Color.parseColor("#FBBF24"));
+                b.setTextColor(Color.parseColor("#111214"));
+            } else {
+                b.setBackgroundColor(Color.parseColor("#22252A"));
+                b.setTextColor(Color.WHITE);
+            }
         }
     }
 
