@@ -53,6 +53,7 @@
         <activity
             android:name=".Evolution"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
     </application>
 
