@@ -141,7 +141,6 @@ public class Standing extends AppCompatActivity {
         nameCol.addView(tvName);
         nameCol.addView(tvSub);
 
-        // 3. Colonne Victoires
         TextView tvWins = new TextView(this);
         tvWins.setLayoutParams(new LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT));
         tvWins.setGravity(Gravity.CENTER);
@@ -149,7 +148,6 @@ public class Standing extends AppCompatActivity {
         tvWins.setTextColor(Color.parseColor("#DDDDDD"));
         tvWins.setTextSize(14f);
 
-        // 4. Colonne Points
         TextView tvPts = new TextView(this);
         tvPts.setLayoutParams(new LinearLayout.LayoutParams(170, LinearLayout.LayoutParams.WRAP_CONTENT));
         tvPts.setGravity(Gravity.END);

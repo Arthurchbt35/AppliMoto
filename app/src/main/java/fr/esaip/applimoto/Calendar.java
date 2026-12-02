@@ -130,7 +130,8 @@ public class Calendar extends AppCompatActivity {
     }
 
     private String getFlagEmoji(String isoCode) {
-        if (isoCode == null || isoCode.length() != 2) return "🏁";
+        if (isoCode == null || isoCode.length() != 2)
+            return "🏁";
         String upper = isoCode.toUpperCase();
         int firstChar = Character.codePointAt(upper, 0) - 0x41 + 0x1F1E6;
         int secondChar = Character.codePointAt(upper, 1) - 0x41 + 0x1F1E6;
