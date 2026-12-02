@@ -14,14 +14,12 @@ public class Evolution extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_evolution);
 
-        // 1. On récupère le pilote favori depuis le profil
         SharedPreferences prefs = getSharedPreferences("MotoGP_Prefs", MODE_PRIVATE);
         String favRider = prefs.getString("fav_rider", "Aucun");
 
-        // 2. On récupère la zone Compose du layout XML
+        // On récupère la zone Compose du layout XML
         ComposeView composeChart = findViewById(R.id.compose_chart);
 
-        // 3. On demande au fichier Kotlin de dessiner le graphique dedans
         ChartHelper.afficherGraphique(composeChart, favRider);
     }
 

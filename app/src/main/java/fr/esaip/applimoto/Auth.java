@@ -29,7 +29,7 @@ public class Auth extends AppCompatActivity {
 
     private TextView tvTitle, tvToggleMode;
     private EditText etLogin, etMdp;
-    private Button btnValider;
+        private Button btnValider;
 
     private boolean isRegisterMode = false;
 

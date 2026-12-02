@@ -34,8 +34,7 @@ public class Standing extends AppCompatActivity {
     private void afficherClassementPilotes() {
         containerStanding.removeAllViews();
         tvHeaderName.setText("PILOTE");
-        btnPilotes.setBackgroundColor(Color.parseColor("#E10600"));
-        btnEquipes.setBackgroundColor(Color.parseColor("#333333"));
+        highlightSelectedButton(btnPilotes);
 
         addStandingRow(1, "Marc Márquez", "Ducati Lenovo Team • 8 podiums", 7, 431);
         addStandingRow(2, "Jorge Martín", "Aprilia Racing • 9 podiums", 1, 371);
@@ -62,8 +61,7 @@ public class Standing extends AppCompatActivity {
     private void afficherClassementEquipes() {
         containerStanding.removeAllViews();
         tvHeaderName.setText("ÉQUIPE");
-        btnEquipes.setBackgroundColor(Color.parseColor("#E10600"));
-        btnPilotes.setBackgroundColor(Color.parseColor("#333333"));
+        highlightSelectedButton(btnEquipes);
 
         addStandingRow(1, "Aprilia Racing", "21 podiums cumulés", 7, 728);
         addStandingRow(2, "Ducati Lenovo Team", "12 podiums cumulés", 7, 604);
@@ -102,7 +100,6 @@ public class Standing extends AppCompatActivity {
         rowParams.setMargins(0, 0, 0, 12);
         row.setLayoutParams(rowParams);
 
-        // 1. Colonne Position
         TextView tvPos = new TextView(this);
         tvPos.setLayoutParams(new LinearLayout.LayoutParams(110, LinearLayout.LayoutParams.WRAP_CONTENT));
         tvPos.setTextSize(16f);
@@ -118,11 +115,10 @@ public class Standing extends AppCompatActivity {
             tvPos.setText("🥉 3");
             tvPos.setTextColor(Color.parseColor("#CD7F32"));
         } else {
-            tvPos.setText("#" + pos);
+            tvPos.setText("# " + pos);
             tvPos.setTextColor(Color.WHITE);
         }
 
-        // 2. Colonne Nom + Sous-titre
         LinearLayout nameCol = new LinearLayout(this);
         nameCol.setOrientation(LinearLayout.VERTICAL);
         nameCol.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -144,7 +140,7 @@ public class Standing extends AppCompatActivity {
         TextView tvWins = new TextView(this);
         tvWins.setLayoutParams(new LinearLayout.LayoutParams(130, LinearLayout.LayoutParams.WRAP_CONTENT));
         tvWins.setGravity(Gravity.CENTER);
-        tvWins.setText(wins > 0 ? wins + " 🏆" : "-");
+        tvWins.setText(wins > 0 ? wins + " 🏆" : "Aucun");
         tvWins.setTextColor(Color.parseColor("#DDDDDD"));
         tvWins.setTextSize(14f);
 
@@ -162,6 +158,17 @@ public class Standing extends AppCompatActivity {
         row.addView(tvPts);
 
         containerStanding.addView(row);
+    }
+
+    private void highlightSelectedButton(Button selectedBtn) {
+        for (Button b : new Button[]{btnPilotes, btnEquipes}) {
+            boolean isSelected = (b == selectedBtn);
+            b.setAllCaps(false);
+            b.setTextSize(13f);
+            b.setPadding(32, 14, 32, 14);
+            b.setBackgroundColor(Color.parseColor(isSelected ? "#FBBF24" : "#22252A"));
+            b.setTextColor(isSelected ? Color.parseColor("#111214") : Color.WHITE);
+        }
     }
 
     public void clicPilotes(View v) {
