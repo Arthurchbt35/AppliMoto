@@ -25,7 +25,7 @@ public class MainActivity extends AppCompatActivity {
         TextView tvWelcome = findViewById(R.id.tv_welcome);
         if (tvWelcome != null) {
             String nom = pseudo.isEmpty() ? "Pilote" : pseudo;
-            String favoriText = favRider.equals("Aucun") ? "" : " • 🏍️ " + favRider;
+            String favoriText = favRider.equals("Aucun") ? "" : " • " + favRider;
             tvWelcome.setText("Salut " + nom + favoriText);
         }
 
@@ -36,6 +36,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void clicCalendar(View v) {
+
         startActivity(new Intent(this, Calendar.class));
     }
 
@@ -49,6 +50,7 @@ public class MainActivity extends AppCompatActivity {
         startActivity(new Intent(this, Compare.class));
     }
     public void clicProfile(View v) {
+
         startActivity(new Intent(this, Profile.class));
     }
 }
